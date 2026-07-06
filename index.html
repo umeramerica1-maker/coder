@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ace Editor PHP Playground</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    #editor {
+      flex: 1;
+      width: 100%;
+    }
+    #controls {
+      background: #333;
+      color: #fff;
+      padding: 10px;
+    }
+    #output {
+      height: 200px;
+      border-top: 1px solid #ccc;
+      background: #111;
+      color: #0f0;
+      font-family: monospace;
+      padding: 5px;
+      overflow-y: auto;
+    }
+  </style>
+  <!-- Load Ace Editor from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ace.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ext-language_tools.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ext-searchbox.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ext-beautify.min.js"></script>
+</head>
+<body>
+  <div id="controls">
+    <button onclick="runCode()">Run PHP</button>
+    <button onclick="beautifyCode()">Beautify</button>
+    <select onchange="changeTheme(this.value)">
+      <option value="monokai">Monokai</option>
+      <option value="github">GitHub</option>
+      <option value="twilight">Twilight</option>
+      <option value="solarized_dark">Solarized Dark</option>
+      <option value="solarized_light">Solarized Light</option>
+    </select>
+  </div>
+
+  <div id="editor"><?php
+echo "Hello from PHP!";
+?></div>
+
+  <div id="output"></div>
+
+  <script>
+    // Initialize Ace Editor
+    var editor = ace.edit("editor");
+    editor.setTheme("ace/theme/monokai");
+    editor.session.setMode("ace/mode/php");
+    editor.setOptions({
+      enableBasicAutocompletion: true,
+      enableSnippets: true,
+      enableLiveAutocompletion: true,
+      fontSize: "14pt",
+      showPrintMargin: false,
+      wrap: true
+    });
+
+    var beautify = ace.require("ace/ext/beautify");
+
+    function runCode() {
+      var code = editor.getValue();
+      var outputDiv = document.getElementById("output");
+      outputDiv.innerHTML = "Running PHP code...";
+
+      fetch("runner.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "code=" + encodeURIComponent(code)
+      })
+      .then(response => response.text())
+      .then(result => {
+        outputDiv.innerHTML = result;
+      })
+      .catch(err => {
+        outputDiv.innerHTML = "Error: " + err;
+      });
+    }
+
+    function beautifyCode() {
+      beautify.beautify(editor.session);
+    }
+
+    function changeTheme(theme) {
+      editor.setTheme("ace/theme/" + theme);
+    }
+  </script>
+</body>
+</html>
